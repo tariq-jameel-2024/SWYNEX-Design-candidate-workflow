@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://swynex.com/schemas/candidate-workflow-v1.json",
+  "title": "Recruitment Portal Candidate Workflow Schema",
+  "description": "Schema and state-transition permission specification for simulated recruitment portal applications.",
+  "type": "object",
+  "required": [
+    "application_id",
+    "role",
+    "status",
+    "submitted_date",
+    "reviewer_role"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "application_id": {
+      "type": "string",
+      "pattern": "^APPLICATION-[0-9]{4}$",
+      "description": "Synthetic unique application identifier preserved strictly as text."
+    },
+    "role": {
+      "type": "string",
+      "enum": [
+        "owner",
+        "agent",
+        "requester"
+      ],
+      "description": "Candidate-side actor role associated with the application."
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "open",
+        "closed"
+      ],
+      "description": "Current workflow lifecycle state of the candidate application."
+    },
+    "submitted_date": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Submission date field (ISO date/time unit in data dictionary; synthetic labels preserved verbatim)."
+    },
+    "reviewer_role": {
+      "type": "string",
+      "enum": [
+        "recruiter",
+        "viewer"
+      ],
+      "description": "Reviewer-side actor role evaluating or viewing the application."
+    }
+  },
+  "x-workflow-rules": {
+    "states": [
+      "pending",
+      "open",
+      "closed"
+    ],
+    "initial_state": "pending",
+    "terminal_states": [
+      "closed"
+    ],
+    "transitions": [
+      {
+        "from": "pending",
+        "to": "open",
+        "allowed_roles": [
+          "recruiter"
+        ],
+        "denied_roles": [
+          "viewer",
+          "owner",
+          "agent",
+          "requester"
+        ]
+      },
+      {
+        "from": "open",
+        "to": "closed",
+        "allowed_roles": [
+          "recruiter"
+        ],
+        "denied_roles": [
+          "viewer",
+          "owner",
+          "agent",
+          "requester"
+        ]
+      },
+      {
+        "from": "pending",
+        "to": "closed",
+        "allowed_roles": [
+          "recruiter",
+          "owner",
+          "requester"
+        ],
+        "denied_roles": [
+          "viewer",
+          "agent"
+        ]
+      }
+    ]
+  }
+}

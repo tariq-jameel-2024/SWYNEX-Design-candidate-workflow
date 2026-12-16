@@ -1,0 +1,34 @@
+==============================================================================
+SWYNEX RECRUITMENT PORTAL - CANDIDATE WORKFLOW ENGINE (EXECUTION LOG)
+Timestamp (UTC): 2026-12-16 13:34:38 UTC
+==============================================================================
+
+[1] Batch Dataset Processing Complete: 24/24 records validated.
+    -> Saved CSV output : output/processed-workflow.csv
+    -> Saved JSON output: output/processed-workflow.json
+    -> Status Distribution: {'pending': 10, 'closed': 5, 'open': 9}
+
+[2] Validation Suite Complete (5 test cases executed):
+------------------------------------------------------------------------------
+[PASS] T01: Normal input (recruiter transitions APPLICATION-0001 from pending to open)
+       Expected: ALLOWED: recruiter transitions pending -> open
+       Observed: ALLOWED: Role 'recruiter' transitioned APPLICATION-0001 from 'pending' -> 'open'.
+------------------------------------------------------------------------------
+[PASS] T02: Missing or empty input (synthetic record APPLICATION-9901 with empty status and reviewer_role)
+       Expected: REJECTED with missing-field validation errors without silently replacing empty values
+       Observed: REJECTED (Schema/Input Error): Empty or null value in required field: 'status'; Empty or null value in required field: 'reviewer_role'
+------------------------------------------------------------------------------
+[PASS] T03: Constraint violation - Role permission (viewer attempts pending -> open on APPLICATION-0002)
+       Expected: DENIED (Permission Constraint): viewer is read-only and cannot change state
+       Observed: DENIED (Permission Constraint): Role 'viewer' cannot transition 'pending' -> 'open'. Permitted roles: ['recruiter'].
+------------------------------------------------------------------------------
+[PASS] T04: Constraint violation - Terminal state (recruiter attempts closed -> open on APPLICATION-0004)
+       Expected: DENIED (Terminal State Constraint): closed applications cannot be reopened
+       Observed: DENIED (Terminal State Constraint): Cannot transition out of 'closed' state.
+------------------------------------------------------------------------------
+[PASS] T05: Candidate withdrawal permission boundary (owner allowed pending -> closed; agent denied)
+       Expected: Owner ALLOWED to withdraw pending application; Agent DENIED permission
+       Observed: [Owner]: ALLOWED: Role 'owner' transitioned APPLICATION-0003 from 'pending' -> 'closed'. | [Agent]: DENIED (Permission Constraint): Role 'agent' cannot transition 'pending' -> 'closed'. Permitted roles: ['owner', 'recruiter', 'requester'].
+------------------------------------------------------------------------------
+    -> Saved Validation Table: output/validation-results.csv
+==============================================================================
